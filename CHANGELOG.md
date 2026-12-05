@@ -2,6 +2,14 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.05.2] - 2026-12-05 - 升級同主版相依套件與文件解析安全修補 (Safe Dependency Upgrades & AnyDoc CVE Fix)
+
+### Updated
+- **升級同主版相容核心與開發相依套件 (`package.json`, `package-lock.json`)**:
+  - **文件解析**：升級 `@firecrawl/anydoc` 至 `0.2.5`（含底層 `zip` 9.5.1 安全修補與 CSV/XLSX/ODS 表頭解析修復）。
+  - **執行期相依**：升級 `@napi-rs/canvas` (`1.2.1`)、`@nomagick/node-libcurl-impersonate` (`5.2.5`)、`jose` (`6.2.19`)、`lru-cache` (`11.5.4`)、`maxmind` (`5.1.1`)、`robots-parser` (`3.1.2`)、`stripe` (`23.2.0`)、`undici` (`8.14.1`)。
+  - **開發與型別工具鏈**：升級 `@types/koa` (`3.0.4`)、`@types/lodash` (`4.17.28`)、`@types/node` (`26.6.11`)、`@typescript-eslint/eslint-plugin` / `@typescript-eslint/parser` (`8.74.0`)、`eslint` (`10.16.0`)、`openai` (`7.71.0`)。
+
 ## [2026.12.05.1] - 2026-12-05 - Dependabot 安全修補與傳遞相依漏洞升級 (Dependabot Security Remediation & Transitive Dependency Updates)
 
 ### Security
