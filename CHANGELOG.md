@@ -2,6 +2,17 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.05.1] - 2026-12-05 - Dependabot 安全修補與傳遞相依漏洞升級 (Dependabot Security Remediation & Transitive Dependency Updates)
+
+### Security
+- **修補 Dependabot 告警、PR #6 與 `npm audit` 安全漏洞 (`package.json`, `package-lock.json`)**:
+  - 升級 `fast-xml-parser` 至 `5.12.1`（修補 XMLValidator 屬性掃描 ReDoS 與未終止 stop-node 掃描 CPU 耗損漏洞，涵蓋 PR #6 及 Dependabot Alerts #72, #84）。
+  - 升級 `cross-spawn` 至 `7.1.2`（消除 `npm audit` 回報之 Critical Windows 命令注入漏洞）。
+  - 透過 `overrides` 升級 `tar` 至 `7.5.24`（修補非有限 PAX size 繞過校驗之 High 嚴重性漏洞，涵蓋 Dependabot Alert #82；因 `@tensorflow/tfjs-node` 與 `node-gyp` 安裝腳本依賴 `tar@7` 串流 `tar.extract` API，維持 `7.x` 分支以避免破壞原生模組建置）。
+  - 透過 scoped `overrides` 將 `civkit` 與 `test-exclude` 的 `minimatch` 升級至 `^11.0.10`（同時將 `eslint` 相關鏈結更新至 `11.0.10`），修補 globparts 放大 DoS 等漏洞，涵蓋 Dependabot Alert #71。
+  - 透過 scoped `overrides` 將 `test-exclude` 與 `rimraf@^5.0.0` 的 `glob` 升級至 `^15.0.0`，修補 `ignore` 缺乏 `braceExpandMax` 限制漏洞，涵蓋 Dependabot Alert #73。
+  - 保留 `minio@8.0.7` 所需之 `stream-json@1.9.1`（因 `minio` 依賴 `stream-json/jsonl/Parser.js` CJS 介面與 `.make()`，與 ESM-only 的 `stream-json@3.x` 不相容，相關 Dependabot Alerts #9, #49, #50 需待上游 `minio` 支援後升級）。
+
 ## [2026.11.17.1] - 2026-11-17 - 全面升級上游引擎與核心相依套件並修復安全漏洞 (Upstream Engine & Dependency Upgrades)
 
 ### Updated
