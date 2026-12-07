@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.07.1] - 2026-12-07 - 移除內建舊版 `containrrr/watchtower` Sidecar
+
+### Changed
+- 移除 `docker-compose.yml` 內已停更的 `containrrr/watchtower:latest`（`watchtower-url2md`）服務、`DOCKER_API_VERSION=1.44` 及 `com.centurylinklabs.watchtower.scope=url2md` 標籤，避免新機器部署時自動拉起過時且不相容新版 Docker Engine API 的 sidecar。
+- 保留 `com.centurylinklabs.watchtower.enable=true`，統一交由主機級 `ghcr.io/nicholas-fedor/watchtower:latest` 管理自動更新。
+
 ## [2026.12.05.2] - 2026-12-05 - 升級同主版相依套件與文件解析安全修補 (Safe Dependency Upgrades & AnyDoc CVE Fix)
 
 ### Updated
