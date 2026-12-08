@@ -2,11 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
-## [2026.12.08.4] - 2026-12-08 - Dependabot 安全修補：tar 大版升級 (Dependabot Security Remediation: tar Major Upgrade)
+## [2026.12.08.5] - 2026-12-08 - Revert tar 8 升級：node-pre-gyp 不相容 tar 8 串流 API (Revert tar 8 Upgrade: node-pre-gyp Incompatible with tar 8 Streaming API)
 
-### Security
-- **修補 Dependabot tar 警示 22 個 (`package.json`, `package-lock.json`)**：
-  - 透過 `overrides` 將 `tar` 由 `7.5.24` 升級至 `^8.0.0`（實際安裝 `8.1.5`，7→8 大版），修補 async extract 深層 symlink quadratic `getDirs` 堆積耗盡 DoS 等漏洞。本地 `npm install` 順利完成（`node-gyp` / `@tensorflow/tfjs-node` 安裝腳本未受影響），`require('minio')` 仍正常。
+### Reverted
+- **回退 `tar` 至 `7.5.24`（revert 2026.12.08.4，`package.json`, `package-lock.json`）**：
+  - `tar@8` 將 `tar.extract()` 改為 async 函式且必須傳 `file` 或 `input`，移除了串流 API；`@mapbox/node-pre-gyp`（1.0.9 與 2.0.3，最新穩定版；2.0.4-pre.0 亦未支援）安裝時以 `dataStream.pipe(tar.extract(...))` 下載解壓預編譯 binary，導致 Build and Push 在 `npm ci` 失敗（`extract needs input or file` / `dest.on is not a function`，`@nomagick/node-libcurl-impersonate` 安裝失敗，退回原始碼編譯亦失敗）。
+  - 曾嘗試以 postinstall 腳本改寫 node-pre-gyp 改用 tar 8 的 `input` 選項，本地 `npm rebuild` 驗證通過，但 `npm ci` 會在 root postinstall 執行前就先跑各套件的 install 腳本，故修補來不及生效，乾淨安裝仍失敗；改寫 Dockerfile / workflow 或自行分叉 tar 的代價過高，故依決策 revert，不硬撐。
+  - 22 個 tar 警示維持 open，待上游 node-pre-gyp 支援 tar 8 後再升級。
 
 ## [2026.12.08.3] - 2026-12-08 - 修復 stream-json 3.6.0 造成 minio 載入失敗 (Fix minio Load Failure from stream-json 3.6.0)
 
