@@ -2,6 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.08.1] - 2026-12-08 - Dependabot 安全修補：glob 傳遞相依升級 (Dependabot Security Remediation: Transitive glob Upgrade)
+
+### Security
+- **修補 Dependabot Alert #95 (`package.json`, `package-lock.json`)**：
+  - 透過 scoped `overrides` 將 `rimraf@^2.6.2`（`@tensorflow/tfjs-node` 鏈）與 `rimraf@^3.0.0`（`@mapbox/node-pre-gyp` 鏈）的 `glob` 升級至 `^14.0.6`，修補 glob `<= 14.0.5` 的 absolute `ignore` pattern 繞過漏洞。`rimraf` 在此專案僅由 `node-pre-gyp` 以純路徑 `rm.sync()` 呼叫，不會觸發 glob 回呼 API，故與 glob 14 的 Promise 式 API 相容。
+  - `stream-json` Alerts #9、#49、#50 本次未升級：`minio@8.0.7` 依賴 `stream-json/jsonl/Parser.js` CJS 介面，而 `stream-json@3.x` 為 ESM-only 且無該檔案，升級會破壞 minio 執行期，需待上游 `minio` 支援後再升級；`tar` 20 個警示（7→8 大版）亦未動。
+
 ## [2026.12.07.1] - 2026-12-07 - 移除內建舊版 `containrrr/watchtower` Sidecar
 
 ### Changed
