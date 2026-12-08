@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.08.4] - 2026-12-08 - Dependabot 安全修補：tar 大版升級 (Dependabot Security Remediation: tar Major Upgrade)
+
+### Security
+- **修補 Dependabot tar 警示 22 個 (`package.json`, `package-lock.json`)**：
+  - 透過 `overrides` 將 `tar` 由 `7.5.24` 升級至 `^8.0.0`（實際安裝 `8.1.5`，7→8 大版），修補 async extract 深層 symlink quadratic `getDirs` 堆積耗盡 DoS 等漏洞。本地 `npm install` 順利完成（`node-gyp` / `@tensorflow/tfjs-node` 安裝腳本未受影響），`require('minio')` 仍正常。
+
 ## [2026.12.08.3] - 2026-12-08 - 修復 stream-json 3.6.0 造成 minio 載入失敗 (Fix minio Load Failure from stream-json 3.6.0)
 
 ### Fixed
