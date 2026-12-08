@@ -2,6 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.08.2] - 2026-12-08 - Dependabot 安全修補：stream-json 大版升級 (Dependabot Security Remediation: stream-json Major Upgrade)
+
+### Security
+- **修補 Dependabot Alerts #9、#49、#50 (`package.json`, `package-lock.json`)**：
+  - 透過 `overrides` 將 `stream-json` 由 `1.9.1` 強制升級至 `3.6.0`（1→3 大版，修補 JSONC parser / verifier 逐 chunk 重掃累積註解的效能型 DoS 漏洞）。
+  - 注意：`stream-json@3.x` 為 ESM-only 且不再提供 `jsonl/Parser.js`（CJS），`minio@8.0.7`（最新版，仍要求 `stream-json ^1.8.0`）的 `notification.js` 在載入時 `require('stream-json/jsonl/Parser.js')` 會失敗，本地驗證 `require('minio')` 已確認拋出 `MODULE_NOT_FOUND`。依使用者 2026-12-08 決定仍先推上 main，後續依 Actions 結果評估修復或 revert。
+
 ## [2026.12.08.1] - 2026-12-08 - Dependabot 安全修補：glob 傳遞相依升級 (Dependabot Security Remediation: Transitive glob Upgrade)
 
 ### Security
