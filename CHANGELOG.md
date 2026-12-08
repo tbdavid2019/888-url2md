@@ -2,6 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.08.3] - 2026-12-08 - 修復 stream-json 3.6.0 造成 minio 載入失敗 (Fix minio Load Failure from stream-json 3.6.0)
+
+### Fixed
+- **修復 `minio@8.0.7` 載入失敗 (`package.json`, `package-lock.json`, `patches/minio+8.0.7.patch`)**：
+  - `stream-json@3.6.0` 升級後，Build and Push Container Image 在 Docker build 的 `npm run dry-run` 失敗（`Cannot find module 'stream-json/jsonl/Parser.js'`），因 `minio` 的 `notification.js` 在頂層 `require('stream-json/jsonl/Parser.js')`，而 `stream-json@3.x` 為 ESM-only 且無此檔案。
+  - 新增 `patch-package@8.0.1`（devDependency）與 `postinstall` 掛鉤，將 `minio` 的 `stream-json` 載入改為延遲載入（僅在 bucket-notification 監聽時才 require）。本專案只用 `minio` 的 `putObject` / `getObject` / `statObject`，未使用 notification 監聽，故不影響既有功能；乾淨 `npm ci` 後 `require('minio')` 與 `tsc` 皆通過。
+
 ## [2026.12.08.2] - 2026-12-08 - Dependabot 安全修補：stream-json 大版升級 (Dependabot Security Remediation: stream-json Major Upgrade)
 
 ### Security
