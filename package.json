@@ -1,6 +1,6 @@
 {
   "name": "reader",
-  "version": "2026.12.08.5",
+  "version": "2026.12.08.6",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "postinstall": "patch-package",
@@ -89,7 +89,7 @@
   "private": true,
   "overrides": {
     "adm-zip": "^0.6.1",
-    "stream-json": "3.6.0",
+    "stream-json": "3.7.0",
     "tar": "7.5.24",
     "express": "^4.22.3",
     "qs": "^6.17.1",

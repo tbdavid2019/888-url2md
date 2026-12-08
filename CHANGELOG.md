@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.08.6] - 2026-12-08 - Dependabot 安全修補：stream-json 升至 3.7.0 (Dependabot Security Remediation: stream-json 3.7.0)
+
+### Security
+- **修補 Dependabot Alert #99 (`package.json`, `package-lock.json`)**：
+  - 升至 `3.6.0` 後新浮現的 stream-json 漏洞（FlexAssembler string/RegExp path filter 每容器啟動重組完整 key stack，O(depth²) CPU DoS），於 `3.7.0` 修復；透過 `overrides` 將 `stream-json` 由 `3.6.0` 升至 `3.7.0`（同為 3.x，minio 延遲載入 patch 不受影響，本地 `require('minio')` 仍正常）。
+
 ## [2026.12.08.5] - 2026-12-08 - Revert tar 8 升級：node-pre-gyp 不相容 tar 8 串流 API (Revert tar 8 Upgrade: node-pre-gyp Incompatible with tar 8 Streaming API)
 
 ### Reverted
