@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
+      issues: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v6
@@ -123,3 +124,29 @@ jobs:
             - Passed Moli text, deep-DOM screenshot routing, Chrome fallback, concurrency, and public HTTPS smoke checks.
 
             Merge this PR to publish GHCR `latest`; Watchtower then updates the three production hosts.
+
+      - name: Resolve failure alert issue on success
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="[Automation] Moli upstream update check failed"
+          issue_number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq '.[] | select(.title == "[Automation] Moli upstream update check failed") | .number' | head -n 1)
+          if [ -n "$issue_number" ]; then
+            gh issue close "$issue_number" --comment "Resolved by successful run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          fi
+
+      - name: Open or update failure alert issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="[Automation] Moli upstream update check failed"
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="Scheduled/manual workflow \`Check and Build Moli Update\` failed.\n\n- Run: ${run_url}\n- Event: \`${{ github.event_name }}\`\n- Ref: \`${{ github.ref }}\`"
+          issue_number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq '.[] | select(.title == "[Automation] Moli upstream update check failed") | .number' | head -n 1)
+          if [ -n "$issue_number" ]; then
+            gh issue comment "$issue_number" --body "$(printf '%b' "$body")"
+          else
+            gh issue create --title "$title" --body "$(printf '%b' "$body")"
+          fi

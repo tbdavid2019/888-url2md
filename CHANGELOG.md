@@ -2,6 +2,14 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.23.2] - 2026-12-23 - Moli 排程失敗自動開立 Issue 告警與更新腳本單元測試 (Moli Schedule Failure Issue Alert & Updater Unit Tests)
+
+### Added
+- **排程失敗可視化告警 (`.github/workflows/moli-upstream.yml`)**：
+  - 賦予 `issues: write` 權限並新增 `if: failure()` / `if: success()` 步驟：當 `Check and Build Moli Update` 失敗時自動開立或留言更新 `[Automation] Moli upstream update check failed` Issue（附 Run URL），恢復成功後自動關閉該 Issue。
+- **Moli 更新腳本合約單元測試 (`scripts/test_update_moli_release.py`, `package.json`, `.github/workflows/_test.yml`)**：
+  - 新增 `unittest` 測試涵蓋 2 格 / 4 格縮排 `extract_old_checksums()` 解析、實檔 `scripts/install-moli.sh` 合約驗證、ELF/SHA-256 模擬更新流程，並加入 `npm run test:scripts` 於 CI 執行。
+
 ## [2026.12.23.1] - 2026-12-23 - Moli 上游版本更新與更新腳本修復 (Moli Upstream Update & Updater Fix)
 
 ### Fixed

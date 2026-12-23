@@ -33,6 +33,9 @@ jobs:
       - name: build application
         run: npm run build
 
+      - name: test release automation scripts
+        run: npm run test:scripts
+
       - name: tests with coverage
         run: npm run test:coverage
 

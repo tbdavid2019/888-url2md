@@ -1,6 +1,6 @@
 {
   "name": "reader",
-  "version": "2026.12.23.1",
+  "version": "2026.12.23.2",
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "postinstall": "patch-package",
@@ -15,6 +15,7 @@
     "start": "node ./build/stand-alone/crawl.js",
     "dry-run": "NODE_ENV=dry-run node ./build/stand-alone/search.js",
     "test:unit": "tsc -p tests/tsconfig.json && node tests-build/run-unit.js",
+    "test:scripts": "python3 -m unittest discover -s scripts -p 'test_*.py'",
     "test:ocr": "python3 -m unittest discover -s deploy/ocr -p 'test_*.py'",
     "test:e2e": "tsc -p tests/tsconfig.json && node tests-build/run.js",
     "test": "npm run test:unit && npm run test:e2e",
