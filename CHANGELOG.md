@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.23.3] - 2026-12-23 - Moli 上游版本更新 (Moli Upstream Update)
+
+### Updated
+- 固定 Moli 1.1.34；amd64 / arm64 發行檔均通過 ELF 架構檢查與 SHA-256 驗證。
+- Pin Moli 1.1.34; both amd64 / arm64 release archives passed ELF architecture and SHA-256 verification.
+
 ## [2026.12.23.2] - 2026-12-23 - Moli 排程失敗自動開立 Issue 告警與更新腳本單元測試 (Moli Schedule Failure Issue Alert & Updater Unit Tests)
 
 ### Added
