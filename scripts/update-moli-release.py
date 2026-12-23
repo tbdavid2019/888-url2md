@@ -6,6 +6,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import re
 import struct
 import subprocess
@@ -95,10 +96,13 @@ def download_and_verify(url: str, expected_name: str, expected_machine: int,
     if machine != expected_machine:
         raise ValueError(f"{expected_name} has ELF machine {machine}, expected {expected_machine}")
     if expected_machine == 62:
-        result = subprocess.run([str(binary_path), "--version"], check=True,
-                                capture_output=True, text=True, timeout=30)
-        if expected_version not in result.stdout + result.stderr:
-            raise ValueError(f"amd64 binary did not report {expected_version}")
+        if platform.system() == "Linux" and platform.machine() in ("x86_64", "amd64"):
+            result = subprocess.run([str(binary_path), "--version"], check=True,
+                                    capture_output=True, text=True, timeout=30)
+            if expected_version not in result.stdout + result.stderr:
+                raise ValueError(f"amd64 binary did not report {expected_version}")
+        else:
+            print(f"Skipping Linux amd64 --version execution on {platform.system()} {platform.machine()}")
     return digest.hexdigest()
 
 
@@ -107,6 +111,20 @@ def next_calver(current: str) -> str:
     match = re.fullmatch(r"(\d{4}\.\d{2}\.\d{2})\.(\d+)", current)
     revision = int(match.group(2)) + 1 if match and match.group(1) == today else 1
     return f"{today}.{revision}"
+
+
+def extract_old_checksums(installer: str) -> dict[str, str]:
+    """Extract pinned SHA-256 checksums for each target architecture from install-moli.sh."""
+    checksums: dict[str, str] = {}
+    for arch in TARGETS:
+        branch = re.search(rf"(?m)^\s*{re.escape(arch)}\)$", installer)
+        if not branch:
+            raise ValueError(f"Could not find {arch} branch in installer")
+        match = re.search(rf"(?m)^\s*moli_checksum=([0-9a-f]{{64}})$", installer[branch.end():])
+        if not match:
+            raise ValueError(f"Could not find pinned {arch} checksum")
+        checksums[arch] = match.group(1)
+    return checksums
 
 
 def replace_once(text: str, old: str, new: str, description: str) -> str:
@@ -153,14 +171,9 @@ def main() -> None:
             )
 
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    old_checksums = {
-        arch: re.search(rf"(?m)^\s*moli_checksum=([0-9a-f]{{64}})$", installer[installer.index(f"    {arch})"):])
-        for arch in TARGETS
-    }
-    for arch, match in old_checksums.items():
-        if not match:
-            raise ValueError(f"Could not find pinned {arch} checksum")
-        installer = replace_once(installer, match.group(1), new_checksums[arch], f"{arch} checksum")
+    old_checksums = extract_old_checksums(installer)
+    for arch, old_checksum in old_checksums.items():
+        installer = replace_once(installer, old_checksum, new_checksums[arch], f"{arch} checksum")
     installer = replace_once(installer, f"/download/{current_tag}/", f"/download/{new_tag}/", "release URL")
 
     readme = README.read_text()

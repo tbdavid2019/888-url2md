@@ -2,6 +2,17 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.23.1] - 2026-12-23 - Moli 上游版本更新與更新腳本修復 (Moli Upstream Update & Updater Fix)
+
+### Fixed
+- **修復 `scripts/update-moli-release.py` 排程更新腳本失敗問題**：
+  - 修正 `extract_old_checksums()` 硬編碼 4 格縮排（`    {arch})`）比對 `scripts/install-moli.sh`（2 格縮排）導致每週 GitHub Actions 檢查拋出 `ValueError: substring not found` 的錯誤。
+  - 在執行 Linux `amd64` 二進位檔 `--version` 檢查前加入主機作業系統與架構判斷（僅在 Linux `x86_64` / `amd64` 環境執行），保留 CI 嚴格驗證並避免於 macOS / arm64 本地執行出現 `Exec format error`。
+
+### Updated
+- 固定 Moli `1.1.34`（由 `v1.1.25` 升級）；`amd64` / `arm64` 發行檔均通過 ELF 架構檢查與 SHA-256 驗證，並同步更新 `scripts/install-moli.sh`、`README.md` 與 `docs/decisions/ADR-003-moli-chrome-fallback.md`。
+- Pin Moli `1.1.34` (upgraded from `v1.1.25`); both `amd64` / `arm64` release archives passed ELF architecture and SHA-256 verification, with `scripts/install-moli.sh`, `README.md`, and `docs/decisions/ADR-003-moli-chrome-fallback.md` updated accordingly.
+
 ## [2026.12.08.6] - 2026-12-08 - Dependabot 安全修補：stream-json 升至 3.7.0 (Dependabot Security Remediation: stream-json 3.7.0)
 
 ### Security
