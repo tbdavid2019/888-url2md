@@ -1547,9 +1547,30 @@
           }).then(readMarkdownResponse);
         };
 
+        const bindImeGuard = el => {
+          if (!el) return () => false;
+          let composing = false;
+          let lastCompEndAt = 0;
+          el.addEventListener('compositionstart', () => { composing = true; });
+          el.addEventListener('compositionend', () => {
+            composing = false;
+            lastCompEndAt = Date.now();
+          });
+          el.addEventListener('blur', () => { composing = false; });
+          return e => Boolean(
+            e.isComposing ||
+            composing ||
+            e.keyCode === 229 ||
+            (Date.now() - lastCompEndAt < 80)
+          );
+        };
+        const isQueryImeComposing = bindImeGuard(queryInput);
+        const isUrlsImeComposing = bindImeGuard(urlsInput);
+
         // 1. Search Keyboard & Form Listener (Enter key submits search!)
         queryInput.addEventListener('keydown', e => {
           if (e.key === 'Enter') {
+            if (isQueryImeComposing(e)) return;
             e.preventDefault();
             searchForm.requestSubmit();
           }
@@ -1589,6 +1610,7 @@
 
         urlsInput.addEventListener('keydown', e => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            if (isUrlsImeComposing(e)) return;
             e.preventDefault();
             urlsForm.requestSubmit();
           }
