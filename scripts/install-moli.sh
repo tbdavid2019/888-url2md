@@ -6,18 +6,18 @@ moli_destination=${2:-/opt/moli}
 case "$moli_arch" in
   amd64)
     moli_target=x86_64-unknown-linux-gnu
-    moli_checksum=6460df5f405f6d96103b2b2794405f837f1275d42f20b2f774874b8fa20c4f0b
+    moli_checksum=ed63ac9dcb83c8a0513fa6f3c5e0bf573eaf7e749555c8fe5dc42b9a48fa0203
     ;;
   arm64)
     moli_target=aarch64-unknown-linux-gnu
-    moli_checksum=aa6818bea0ee1bcd0073ad938c12be6d36574722d6676e1747fe015d2092adfb
+    moli_checksum=a5fba551a2085fab6d5e509ed514934047f28893843574c247399f383b0bf27e
     ;;
   *) echo "Unsupported Moli architecture: $moli_arch" >&2; exit 1 ;;
 esac
 moli_tmp=$(mktemp -d)
 trap 'rm -rf "$moli_tmp"' EXIT
 curl --proto '=https' --tlsv1.2 -fsSL --retry 3 --max-time 180 \
-  "https://github.com/lexmount/moli/releases/download/v1.1.34/moli-${moli_target}.tar.gz" \
+  "https://github.com/lexmount/moli/releases/download/v1.1.37/moli-${moli_target}.tar.gz" \
   -o "$moli_tmp/moli.tar.gz"
 printf '%s  %s\n' "$moli_checksum" "$moli_tmp/moli.tar.gz" | sha256sum -c -
 mkdir -p "$moli_destination"

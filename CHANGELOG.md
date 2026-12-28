@@ -2,6 +2,18 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.28.1] - 2026-12-28 - 上游套件與執行環境更新 (Upstream Packages & Runtime Update)
+
+### Updated
+- **Moli (`v1.1.34` → `v1.1.37`)**：固定 Moli `1.1.37`；amd64 / arm64 發行檔均通過 ELF 架構檢查與 SHA-256 驗證，並同步更新 `scripts/install-moli.sh`、`README.md` 與 `docs/decisions/ADR-003-moli-chrome-fallback.md`。
+- **Node.js 執行環境 (`26.13.1` → `26.15.1`)**：更新 `Dockerfile` 基底映像與 `.nvmrc` 至 `26.15.1`。
+- **NPM 正式／開發相依與 overrides**：
+  - 升級 `civkit` (`^0.10.6-c771ad5`)、`puppeteer` (`^26.3.0`)、`set-cookie-parser` (`^4.1.1`)、`xpath` (`^0.1.0`)、`@nomagick/node-libcurl-impersonate` (`^5.2.8`)、`google-auth-library` (`^11.4.1`)、`jose` (`^6.3.1`)、`koa` (`^3.3.1`)、`lru-cache` (`^11.6.8`)、`stripe` (`^23.4.0`)。
+  - 升級開發相依 `@types/koa`、`@types/node`、`@typescript-eslint/eslint-plugin`、`@typescript-eslint/parser`、`eslint`、`openai`。
+  - 升級 `overrides`：`stream-json` (`3.9.1`)、`cron-parser` (`^5.12.1`)、`domutils` (`^4.1.2`)、`qs` (`^6.17.2`)、`basic-ftp` (`^6.2.8`)；`patches/minio+8.0.7.patch` 與 `patches/node-schedule+2.1.1.patch` 均套用通過。
+  - 維持 `typescript` 於 `^6.0.3`（受 `@typescript-eslint/parser` peer dependency `<6.1.0` 限制）與 `tar` 於 `7.5.24`（`@mapbox/node-pre-gyp` 尚不相容 `tar@8`）。
+- Pin Moli `1.1.37` (amd64 / arm64 verified by ELF & SHA-256), update Node.js runtime (`26.15.1` in `Dockerfile` and `.nvmrc`), and upgrade npm dependencies, devDependencies, and compatible security overrides.
+
 ## [2026.12.23.2] - 2026-12-23 - Moli 排程失敗自動開立 Issue 告警與更新腳本單元測試 (Moli Schedule Failure Issue Alert & Updater Unit Tests)
 
 ### Added

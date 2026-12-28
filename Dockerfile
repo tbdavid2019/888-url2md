@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:26.13.1 AS base
+FROM node:26.15.1 AS base
 
 FROM base AS moli-runtime
 ARG TARGETARCH
