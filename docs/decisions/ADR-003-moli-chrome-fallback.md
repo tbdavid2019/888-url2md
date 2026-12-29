@@ -64,10 +64,12 @@ burst and fallback cleanup. Production rollout is separate from remote testing.
 
 ## Upstream release maintenance
 
-`.github/workflows/moli-upstream.yml` checks the latest stable release weekly and
-supports manual dispatch. `scripts/update-moli-release.py` verifies the amd64
-and arm64 archive checksums and ELF machine types before updating the pinned
-release, CalVer, README, and changelog. The workflow runs the unit/API suite,
-builds a multi-architecture candidate image, and smoke-tests the amd64 image.
-It opens or updates a PR only after all checks pass. Merging the PR uses the
-existing GHCR `latest` publication and three-host Watchtower rollout.
+`.github/workflows/moli-upstream.yml` checks Moli, Node.js 26.x, and compatible npm
+packages weekly and supports manual dispatch. `scripts/update-moli-release.py`
+verifies the amd64 and arm64 archive checksums and ELF machine types, while
+`scripts/update-upstream-deps.py` updates Node.js and compatible npm dependencies
+plus CalVer and changelog. The workflow runs lint, build, unit/API/script/OCR
+regressions, builds a multi-architecture candidate image, and smoke-tests the
+amd64 image. Only after all checks pass does it commit and push directly to
+`main`, then dispatch `.github/workflows/oss-image.yml` for GHCR `latest` and
+Docker Hub publication and three-host Watchtower rollout.

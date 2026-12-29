@@ -2,6 +2,19 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.29.1] - 2026-12-29 - 每週上游套件自動檢查與推送流程 (Automated Weekly Upstream Update & Auto-Push)
+
+### Added
+- **Node.js 與 NPM 上游自動更新腳本及單元測試 (`scripts/update-upstream-deps.py`, `scripts/test_update_upstream_deps.py`)**：
+  - 每週檢查 Node.js 26.x 最新版本（並核對 Docker Hub `library/node` tag 是否已發布）同步更新 `.nvmrc` 與 `Dockerfile`。
+  - 自動更新相容的 `dependencies`、`devDependencies` 與 `overrides`（含 `civkit` 預發布追蹤），自動略過跨主版與固定相依（如 `tar` 與 `@typescript-eslint/parser` peer dependency 限制之 `typescript`），並協調更新 CalVer 與 `CHANGELOG.md`。
+  - 新增 `unittest` 測試涵蓋 Node.js 主版過濾、semver 與 peer dependency 保護、固定套件略過及 Moli/NPM 合併更新流程。
+
+### Changed
+- **自動化每週檢查與直接推送主分支 (`.github/workflows/moli-upstream.yml`, `README.md`, `docs/decisions/ADR-003-moli-chrome-fallback.md`)**：
+  - 將原本僅開立 PR 的 Moli 排程工作流程升級為整合檢查 Moli、Node.js 26.x 與 npm 套件，執行 `npm ci`、`lint`、`build`、`test:scripts`、`test:ocr`、`test:coverage`、多架構 Docker 建置與 Moli/Chrome/HTTPS 煙霧測試；全部通過後自動 commit 並 push 至 `main`，隨即以 `gh workflow run oss-image.yml --ref main` 觸發映像建置發布。
+- Automate weekly Moli, Node.js 26.x, and compatible npm upstream checks in `.github/workflows/moli-upstream.yml` via `scripts/update-upstream-deps.py`, pushing verified updates directly to `main` and dispatching `oss-image.yml`.
+
 ## [2026.12.28.1] - 2026-12-28 - 上游套件與執行環境更新 (Upstream Packages & Runtime Update)
 
 ### Updated

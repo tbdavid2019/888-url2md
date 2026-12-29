@@ -1,4 +1,4 @@
-name: Check and Build Moli Update
+name: Weekly Upstream Update and Push
 
 on:
   schedule:
@@ -14,12 +14,13 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  update-candidate:
+  update-and-push:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
       contents: write
       issues: write
+      actions: write
       pull-requests: write
     steps:
       - uses: actions/checkout@v6
@@ -27,103 +28,100 @@ jobs:
           lfs: true
           submodules: true
           fetch-depth: 0
-
-      - name: Compare with any open Moli update PR
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          branch=automation/moli-upstream
-          open_pr=$(gh pr list --state open --head "$branch" --json number --jq '.[0].number // empty')
-          if [ -n "$open_pr" ] && git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null 2>&1; then
-            git fetch --no-tags origin "$branch"
-            baseline=$(git show FETCH_HEAD:scripts/install-moli.sh | sed -nE 's#.*releases/download/(v[0-9]+\.[0-9]+\.[0-9]+)/moli-.*#\1#p' | head -n 1)
-            test -n "$baseline"
-            echo "MOLI_BASELINE_PIN=$baseline" >> "$GITHUB_ENV"
-            echo "Existing candidate branch is pinned to $baseline"
-          fi
-
-      - name: Update pin if upstream has a newer stable release
-        id: update
-        run: python3 scripts/update-moli-release.py
-
-      - name: Summarize no-op check
-        if: steps.update.outputs.changed != 'true'
-        run: echo "Moli ${{ steps.update.outputs.moli_version }} is already pinned; no candidate build is needed." >> "$GITHUB_STEP_SUMMARY"
+          ref: main
 
       - name: Set up Node.js
-        if: steps.update.outputs.changed == 'true'
         uses: actions/setup-node@v6
         with:
           node-version: '26'
           cache: npm
 
-      - name: Install dependencies
-        if: steps.update.outputs.changed == 'true'
+      - name: Check and update Moli pin
+        id: moli
+        run: python3 scripts/update-moli-release.py
+
+      - name: Check and update Node.js and npm packages
+        id: deps
+        env:
+          MOLI_CHANGED: ${{ steps.moli.outputs.changed }}
+        run: python3 scripts/update-upstream-deps.py
+
+      - name: Summarize no-op check
+        if: steps.deps.outputs.changed != 'true'
+        run: echo "Moli (${{ steps.moli.outputs.moli_version }}), Node.js, and compatible npm packages are already up to date." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Install dependencies cleanly
+        if: steps.deps.outputs.changed == 'true'
         run: npm ci
 
       - name: Download test assets
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         run: npm run assets:download
 
-      - name: Build and run unit/API regressions
-        if: steps.update.outputs.changed == 'true'
+      - name: Lint, build, and run unit/API/script/OCR regressions
+        if: steps.deps.outputs.changed == 'true'
         run: |
+          npm run lint
           npm run build
+          npm run test:scripts
+          npm run test:ocr
           npm run test:coverage
 
       - name: Set up QEMU
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         uses: docker/setup-qemu-action@v4
 
       - name: Set up Docker Buildx
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         uses: docker/setup-buildx-action@v4
 
       - name: Build multi-architecture candidate image
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
           push: false
-          tags: 888-url2md:moli-candidate-${{ steps.update.outputs.moli_version }}
+          tags: 888-url2md:upstream-candidate-${{ steps.deps.outputs.calver }}
           platforms: linux/amd64,linux/arm64
 
       - name: Build amd64 image for browser smoke tests
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         env:
-          MOLI_VERSION: ${{ steps.update.outputs.moli_version }}
-        run: docker buildx build --platform linux/amd64 --load -t "888-url2md:moli-candidate-${MOLI_VERSION}" .
+          CANDIDATE_CALVER: ${{ steps.deps.outputs.calver }}
+        run: docker buildx build --platform linux/amd64 --load -t "888-url2md:upstream-candidate-${CANDIDATE_CALVER}" .
 
       - name: Smoke-test Moli, Chrome fallback, herd limit, and HTTPS
-        if: steps.update.outputs.changed == 'true'
+        if: steps.deps.outputs.changed == 'true'
         env:
-          MOLI_VERSION: ${{ steps.update.outputs.moli_version }}
+          CANDIDATE_CALVER: ${{ steps.deps.outputs.calver }}
         run: |
-          image="888-url2md:moli-candidate-${MOLI_VERSION}"
+          image="888-url2md:upstream-candidate-${CANDIDATE_CALVER}"
           docker run --rm --entrypoint /bin/bash \
             -e NODE_ENV=test -e ALLOW_PRIVATE_NETWORK=true -e MOLI_ENABLED=true \
             "$image" -lc 'node scripts/smoke-browser-fallback.cjs && EXPECTED_BROWSER=chrome MOLI_EXECUTABLE_PATH=/missing/moli node scripts/smoke-browser-fallback.cjs'
           docker run --rm --entrypoint node -e NODE_ENV=production -e MOLI_ENABLED=true \
             "$image" scripts/smoke-browser-https.cjs
 
-      - name: Open or update Moli upgrade PR
-        if: steps.update.outputs.changed == 'true'
-        uses: peter-evans/create-pull-request@v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: automation/moli-upstream
-          delete-branch: true
-          title: "chore(moli): update upstream to v${{ steps.update.outputs.moli_version }}"
-          commit-message: "chore(moli): update upstream to v${{ steps.update.outputs.moli_version }}"
-          body: |
-            ## Moli upstream update candidate
+      - name: Commit and push verified updates to main
+        if: steps.deps.outputs.changed == 'true'
+        env:
+          CALVER: ${{ steps.deps.outputs.calver }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .nvmrc CHANGELOG.md Dockerfile README.md docs/decisions/ADR-003-moli-chrome-fallback.md package.json package-lock.json scripts/install-moli.sh
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(deps): automated weekly upstream update [${CALVER}]"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
 
-            - Verified the upstream stable release and both Linux ELF architectures.
-            - Pinned both release archives by SHA-256.
-            - Passed remote unit/API regressions and the multi-architecture image build.
-            - Passed Moli text, deep-DOM screenshot routing, Chrome fallback, concurrency, and public HTTPS smoke checks.
-
-            Merge this PR to publish GHCR `latest`; Watchtower then updates the three production hosts.
+      - name: Trigger container image build and push
+        if: steps.deps.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run oss-image.yml --ref main
 
       - name: Resolve failure alert issue on success
         if: success()
@@ -143,7 +141,7 @@ jobs:
         run: |
           title="[Automation] Moli upstream update check failed"
           run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          body="Scheduled/manual workflow \`Check and Build Moli Update\` failed.\n\n- Run: ${run_url}\n- Event: \`${{ github.event_name }}\`\n- Ref: \`${{ github.ref }}\`"
+          body="Scheduled/manual workflow \`Weekly Upstream Update and Push\` failed.\n\n- Run: ${run_url}\n- Event: \`${{ github.event_name }}\`\n- Ref: \`${{ github.ref }}\`"
           issue_number=$(gh issue list --state open --search "\"$title\" in:title" --json number,title --jq '.[] | select(.title == "[Automation] Moli upstream update check failed") | .number' | head -n 1)
           if [ -n "$issue_number" ]; then
             gh issue comment "$issue_number" --body "$(printf '%b' "$body")"
