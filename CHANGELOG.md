@@ -2,6 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.29.2] - 2026-12-29 - 每週上游套件與執行環境自動更新 (Weekly Upstream Update)
+
+### Updated
+- **NPM 正式相依自動更新**：`robots-parser` (`3.1.2` → `3.1.3`)。
+- **NPM 開發相依自動更新**：`@typescript-eslint/eslint-plugin` (`8.77.0` → `8.79.0`), `@typescript-eslint/parser` (`8.77.0` → `8.79.0`)。
+- Automated weekly upstream update: 3 npm package(s).
+
 ## [2026.12.29.1] - 2026-12-29 - 每週上游套件自動檢查與推送流程 (Automated Weekly Upstream Update & Auto-Push)
 
 ### Added
