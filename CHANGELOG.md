@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.30.2] - 2026-12-30 - minimatch 安全更新 (minimatch Security Update)
+
+### Security
+- **`minimatch` `11.0.11` → `11.0.31`**（top-level 與 `civkit`／`test-exclude` overrides 同步）：修復新發布的 Dependabot 警示 GHSA-p9q2-3w37-w9wr（`>= 11.0.0, < 11.0.25`，mergeRows 超線性編譯期 CPU DoS）。
+- Raise the `minimatch` overrides to `^11.0.25` for GHSA-p9q2-3w37-w9wr.
+
 ## [2026.12.30.1] - 2026-12-30 - tar 8 與 koa 3.3.1 安全更新 (tar 8 & koa Security Update)
 
 ### Security
