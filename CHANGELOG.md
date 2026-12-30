@@ -2,6 +2,12 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.30.3] - 2026-12-30 - tar 8 相容 shim 取代 patch-package (tar 8 Compat Shim)
+
+### Fixed
+- **tar 8 相容層改為 `vendor/tar-compat` shim**（`tar` 直接相依 `file:vendor/tar-compat` + `overrides.tar = $tar`，shim 內部相依 `tar-8: npm:tar@8.2.3`）：2026.12.30.1 的 patch-package 作法在 CI 失敗——`@tensorflow/tfjs-node` 的 install script 在 postinstall 之前就以舊串流 API 呼叫 tar 8 而失敗，optional 相依被 npm 移除，patch-package 再因套件不存在而報錯。shim 本身即 `tar` 套件：`extract`/`x` 在有 `file`/`input` 時回傳 Promise（tar 8 原生行為，node-gyp 用法），無則回傳可 pipe 的 Writable（node-pre-gyp／tfjs-node 用法）；`create`/`c` 支援 callback。移除兩個 patch 檔。
+- Replace the patch-package shims with a `vendor/tar-compat` package wired in via overrides, so the tar 8 stream/callback compatibility is present during dependency install scripts, not only after postinstall.
+
 ## [2026.12.30.2] - 2026-12-30 - minimatch 安全更新 (minimatch Security Update)
 
 ### Security

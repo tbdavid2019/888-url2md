@@ -1,0 +1,13 @@
+{
+  "name": "tar",
+  "version": "8.2.3",
+  "description": "Compatibility shim: tar 8.2.3 plus the pre-8 stream/callback API that @mapbox/node-pre-gyp and @tensorflow/tfjs-node still use at install time",
+  "main": "index.js",
+  "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "tar-8": "npm:tar@8.2.3"
+  }
+}
