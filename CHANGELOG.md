@@ -2,6 +2,13 @@
 
 All notable changes, enhancements, and bug fixes for **888 URL to Markdown (`888-url2md`)** will be documented in this file.
 
+## [2026.12.30.1] - 2026-12-30 - tar 8 與 koa 3.3.1 安全更新 (tar 8 & koa Security Update)
+
+### Security
+- **`tar` override `7.5.24` → `8.2.3`**：修復 22 個 Dependabot tar 警示（修復版 8.0.0／8.0.2）。tar 8 的 `extract()`／`create()` 改為 Promise API、不再回傳 Writable stream，`@mapbox/node-pre-gyp@1.0.9`（tfjs-node 安裝）與 `@tensorflow/tfjs-node@4.22.0` 的串流式解壓寫法會直接壞掉，因此新增 `patches/@mapbox+node-pre-gyp+1.0.9.patch` 與 `patches/@tensorflow+tfjs-node+4.22.0.patch`（postinstall 由 patch-package 套用）：緩衝 tarball 後以 tar 8 `input` API 解壓、`create` 改 Promise 鏈。已實測兩條解壓路徑與 patch 重新套用。
+- **`koa@^2.15.4` override → `^3.3.1`**：civkit 內嵌的 koa `2.16.4` 落在 GHSA-hmmp-q352-cg4j（`<= 3.3.0`，Host header 驗證繞過）範圍，強制與根目錄共用 koa `3.3.1` 單一副本；civkit `KoaRPCRegistry` 於 koa 3.3.1 實測可正常建構。
+- Upgrade the `tar` override to `8.2.3` with patch-package shims adapting `@mapbox/node-pre-gyp` and `@tensorflow/tfjs-node` to tar 8's Promise API, and force civkit's nested koa 2.16.4 onto koa `3.3.1`, clearing all 23 Dependabot alerts (tar ×22, koa ×1).
+
 ## [2026.12.29.2] - 2026-12-29 - 每週上游套件與執行環境自動更新 (Weekly Upstream Update)
 
 ### Updated
